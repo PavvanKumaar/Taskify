@@ -5,6 +5,7 @@ import { WorkspaceModel } from '../models/workspace.model';
 import { JwtPayload } from '../types';
 import { config } from '../config';
 
+import { config } from "../config";
 const JWT_SECRET = config.jwtSecret;
 const JWT_EXPIRES_IN = config.jwtExpiresIn;
 

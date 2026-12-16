@@ -1,3 +1,4 @@
+import { config } from "./config";
 import express from "express";
 import cors from "cors";
 import { config } from "./config";
@@ -11,7 +12,7 @@ import workspaceRoutes from "./routes/workspace";
 const app = express();
 
 app.use(cors({
-  origin: config.clientOrigins,
+  origin: config.origins,
   credentials: true,
 }));
 app.use(express.json());

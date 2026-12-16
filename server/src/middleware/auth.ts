@@ -1,7 +1,9 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { JwtPayload } from "../types";
+
 import { config } from "../config";
+const secret = config.jwtSecret;
 
 export interface AuthRequest extends Request {
   user?: JwtPayload;

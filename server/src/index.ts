@@ -8,11 +8,7 @@ import { setupSockets } from "./sockets/index";
 const server = http.createServer(app);
 
 const io = new SocketIOServer(server, {
-  cors: {
-    origin: config.clientOrigins,
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    credentials: true,
-  },
+  cors: { origin: config.origins, methods: ["GET", "POST", "PUT", "DELETE"] }
 });
 
 setupSockets(io);

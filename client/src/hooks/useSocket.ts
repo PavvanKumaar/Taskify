@@ -19,7 +19,7 @@ function resolveSocketUrl(): string | undefined {
 
 export function getSocket(token: string): Socket {
   if (!socket) {
-    socket = io(resolveSocketUrl(), {
+    socket = io(new URL(import.meta.env.VITE_API_URL || "/api", window.location.origin).origin, {
       auth: { token },
     });
   }

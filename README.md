@@ -14,45 +14,35 @@ taskify/
 
 ---
 
-## Prerequisites
+## Local development
 
-- **Node.js** v18+
-- **MongoDB** running locally on port `27017` or a MongoDB Atlas cluster (set `DATABASE_URL` in `server/.env`)
+Use Node.js 22.12+ and npm. Run these commands from the repository root.
 
----
-
-## Setup & Run
-
-### 1. Backend
-
-```bash
-cd server
-npm install
-cp .env.example .env   # then fill in DATABASE_URL and JWT_SECRET
-npm run dev
+```sh
+npm ci --prefix server
+npm ci --prefix client
+node server/setup-local.cjs
+npm run db --prefix server
 ```
 
-Server runs on **http://localhost:5000**
+The database command downloads MongoDB on first use and listens on 127.0.0.1:27027.
+Data persists in server/.local-db. Keep this terminal running. In two more terminals run
+`npm run dev --prefix server` and `npm run dev --prefix client`.
+Open http://localhost:5173. Vite proxies API and Socket.IO traffic to port 5000.
 
-### 2. Frontend
+## Deployment configuration
 
-```bash
-cd client
-npm install
-npm run dev
-```
-
-App runs on **http://localhost:5173**
-
-The Vite dev server proxies all `/api` requests to the backend automatically.
-
----
+Set DATABASE_URL to a fresh MongoDB database you control. Generate a separate random
+JWT_SECRET for production and set NODE_ENV=production and CLIENT_ORIGINS to the exact
+frontend origin (comma-separated for multiple origins). Set VITE_API_URL at client
+build time to the public backend URL ending in /api. Never put secrets in VITE_ variables.
+The local database command is only for development.
 
 ## First-Time Use
 
 1. Open **http://localhost:5173**
 2. You'll be redirected to the **Login** page
-3. Switch to **Register** tab and create an account (choose `Admin` role to create projects)
+3. Switch to **Register** tab and create an account
 4. Once logged in, create **Projects** from the sidebar
 5. Create **Tasks** using the "+ New Task" button or sidebar button
 
@@ -88,55 +78,6 @@ All demo accounts use the password `Demo@1234` (override with the `SEED_PASSWORD
 - **Members** — View all workspace members
 - **My Tasks** — See tasks assigned to you across all projects
 - **Real-time** — Socket.IO events emitted on task create/update/delete (ready for real-time clients)
-
----
-
-## Environment Variables
-
-### Server (`server/.env`, see `server/.env.example`)
-
-| Variable | Default (dev only) | Description |
-|---|---|---|
-| `PORT` | `5000` | Server port (Render sets this automatically) |
-| `DATABASE_URL` | `mongodb://localhost:27017/taskify` | MongoDB connection string. **Required in production** |
-| `JWT_SECRET` | dev-only fallback | JWT signing secret. **Required in production** |
-| `JWT_EXPIRES_IN` | `7d` | Token expiry |
-| `CLIENT_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Comma-separated origins allowed by CORS and Socket.IO |
-| `NODE_ENV` | `development` | Set to `production` on Render |
-
-### Client (`client/.env`, see `client/.env.example`)
-
-| Variable | Description |
-|---|---|
-| `VITE_API_URL` | Backend API base URL incl. `/api`. Leave unset locally (Vite proxies `/api`) |
-| `VITE_SOCKET_URL` | Optional. Defaults to the origin of `VITE_API_URL` |
-
-`.env` files are git-ignored. Never commit real credentials.
-
----
-
-## Deployment
-
-### Backend: Render
-
-The service is described in `render.yaml` (root dir `server`, build `npm ci --include=dev && npm run build`, start `npm start`, health check `/api/health`).
-
-Set these environment variables on the Render service:
-
-- `NODE_ENV=production`
-- `DATABASE_URL` = your Atlas URI, including the database name (e.g. `.../taskify?retryWrites=true&w=majority`)
-- `JWT_SECRET` = a long random string
-- `CLIENT_ORIGINS=https://taskify-djmp.vercel.app`
-
-In MongoDB Atlas, under **Network Access**, allow `0.0.0.0/0`. Render's free tier has no static outbound IPs.
-
-### Frontend: Vercel
-
-- Root directory: `client`, framework preset: Vite
-- Environment variable: `VITE_API_URL=https://taskify-5btr.onrender.com/api`
-- `client/vercel.json` rewrites all routes to `index.html` so deep links like `/login` work on refresh
-
-Note: Render's free tier sleeps after inactivity, so the first request can take ~50s.
 
 ---
 
